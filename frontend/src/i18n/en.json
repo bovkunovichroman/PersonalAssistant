@@ -1,0 +1,139 @@
+{
+  "app": {
+    "title": "Task Planner",
+    "loading": "Loading…"
+  },
+  "auth": {
+    "setupTitle": "Create a master PIN",
+    "setupSubtitle": "4 to 6 digits. You will need it on every sign-in.",
+    "confirmTitle": "Repeat the PIN",
+    "confirmSubtitle": "Enter the same code once more",
+    "loginTitle": "Enter your PIN",
+    "loginSubtitle": "Access to your tasks",
+    "lockedTitle": "Session locked",
+    "lockedSubtitle": "Enter your PIN to continue",
+    "invalidPin": "Wrong PIN",
+    "mismatch": "PIN codes do not match",
+    "tooShort": "At least 4 digits",
+    "tooManyAttempts": "Too many attempts. Try again in {{seconds}}s",
+    "submit": "Done",
+    "signOut": "Sign out",
+    "changePin": "Change PIN",
+    "currentPin": "Current PIN",
+    "newPin": "New PIN",
+    "pinChanged": "PIN updated"
+  },
+  "nav": {
+    "list": "List",
+    "kanban": "Board",
+    "settings": "Settings",
+    "newTask": "New task",
+    "search": "Search"
+  },
+  "filters": {
+    "all": "All",
+    "today": "Today",
+    "upcoming": "Upcoming",
+    "pinned": "Pinned",
+    "completed": "Completed",
+    "searchPlaceholder": "Search tasks, tags…",
+    "byTag": "By tag",
+    "allTags": "All tags",
+    "clear": "Clear"
+  },
+  "status": {
+    "Todo": "To Do",
+    "InProgress": "In Progress",
+    "Done": "Done"
+  },
+  "priority": {
+    "label": "Priority",
+    "Low": "Low",
+    "Medium": "Medium",
+    "High": "High",
+    "Urgent": "Urgent"
+  },
+  "task": {
+    "createTitle": "New task",
+    "editTitle": "Edit task",
+    "title": "Title",
+    "titlePlaceholder": "What needs to be done?",
+    "description": "Description",
+    "descriptionPlaceholder": "Markdown is supported…",
+    "preview": "Preview",
+    "edit": "Edit",
+    "status": "Status",
+    "dueDate": "Due date",
+    "tags": "Tags",
+    "noTags": "No tags yet",
+    "pinned": "Pinned",
+    "save": "Save",
+    "create": "Create",
+    "cancel": "Cancel",
+    "titleRequired": "Enter a task title"
+  },
+  "dates": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "nextWeek": "Next week",
+    "noDate": "No date",
+    "overdue": "Overdue",
+    "at": "at",
+    "due": "Due"
+  },
+  "actions": {
+    "edit": "Edit",
+    "delete": "Delete",
+    "duplicate": "Duplicate",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "markDone": "Mark done",
+    "markUndone": "Reopen",
+    "moveTo": "Move to",
+    "more": "More",
+    "close": "Close",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "add": "Add"
+  },
+  "confirm": {
+    "deleteTaskTitle": "Delete task?",
+    "deleteTaskBody": "The task “{{title}}” will be deleted permanently.",
+    "deleteTagTitle": "Delete tag?",
+    "deleteTagBody": "The tag “{{name}}” will be removed from every task."
+  },
+  "empty": {
+    "all": "No tasks yet",
+    "allHint": "Tap “+” to add your first task",
+    "today": "Nothing due today",
+    "upcoming": "No upcoming tasks",
+    "pinned": "No pinned tasks",
+    "completed": "No completed tasks",
+    "search": "Nothing found",
+    "column": "Empty"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "themeDark": "Dark",
+    "themeLight": "Light",
+    "autoLock": "Auto-lock",
+    "autoLockOff": "Off",
+    "autoLockMinutes": "{{count}} min",
+    "tags": "Manage tags",
+    "tagName": "Tag name",
+    "tagColor": "Colour",
+    "security": "Security",
+    "about": "About",
+    "version": "Version {{version}}"
+  },
+  "errors": {
+    "generic": "Something went wrong",
+    "network": "No connection to the server",
+    "loadTasks": "Could not load tasks",
+    "saveTask": "Could not save the task",
+    "tagExists": "This tag already exists"
+  }
+}

@@ -1,0 +1,142 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Telegram light palette */
+  :root {
+    --c-bg: 244 244 245;
+    --c-panel: 255 255 255;
+    --c-hover: 240 240 242;
+    --c-border: 230 230 230;
+    --c-text: 0 0 0;
+    --c-muted: 112 117 121;
+    --c-accent: 51 144 236;
+    --c-accent-hover: 43 124 211;
+  }
+
+  /* Telegram dark palette */
+  .dark {
+    --c-bg: 14 22 33;
+    --c-panel: 23 33 43;
+    --c-hover: 32 43 54;
+    --c-border: 36 47 61;
+    --c-text: 255 255 255;
+    --c-muted: 127 145 164;
+    --c-accent: 82 136 193;
+    --c-accent-hover: 66 118 171;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-app text-ink font-sans antialiased;
+    /* Prevents the iOS rubber-band effect from detaching the fixed nav bars. */
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Inputs must stay at 16px or iOS Safari zooms in on focus. */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-muted/40;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .safe-x {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  .tg-card {
+    @apply rounded-tg border border-line bg-panel;
+  }
+
+  .tg-input {
+    @apply w-full rounded-tg border border-line bg-panel px-3 py-2.5 text-ink
+           placeholder:text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent;
+  }
+
+  .tg-button {
+    @apply inline-flex items-center justify-center gap-2 rounded-tg bg-accent px-4 py-2.5
+           font-medium text-white transition active:scale-98 hover:bg-accent-hover
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .tg-button-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-tg px-4 py-2.5 font-medium
+           text-ink transition active:scale-98 hover:bg-hover;
+  }
+
+  .tg-icon-button {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-full text-muted
+           transition active:scale-98 hover:bg-hover hover:text-ink;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Markdown rendering inside task descriptions */
+.md-body p {
+  @apply mb-2 last:mb-0;
+}
+
+.md-body ul {
+  @apply mb-2 list-disc pl-5;
+}
+
+.md-body ol {
+  @apply mb-2 list-decimal pl-5;
+}
+
+.md-body h1,
+.md-body h2,
+.md-body h3 {
+  @apply mb-1 mt-2 font-semibold first:mt-0;
+}
+
+.md-body code {
+  @apply rounded bg-hover px-1 py-0.5 font-mono text-[0.85em];
+}
+
+.md-body a {
+  @apply text-accent underline;
+}
+
+.md-body blockquote {
+  @apply mb-2 border-l-2 border-accent pl-3 text-muted;
+}

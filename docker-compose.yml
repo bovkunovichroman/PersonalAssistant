@@ -1,0 +1,61 @@
+services:
+  postgres_db:
+    image: postgres:16-alpine
+    container_name: taskplanner_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-taskplanner}
+      POSTGRES_USER: ${POSTGRES_USER:-planner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-planner}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-planner} -d ${POSTGRES_DB:-taskplanner}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - taskplanner
+
+  backend_api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: taskplanner_api
+    restart: unless-stopped
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ConnectionStrings__Default: >-
+        Host=postgres_db;Port=5432;Database=${POSTGRES_DB:-taskplanner};Username=${POSTGRES_USER:-planner};Password=${POSTGRES_PASSWORD:-planner}
+      Jwt__Key: ${JWT_KEY:?set JWT_KEY in .env - at least 32 random characters}
+      Jwt__Issuer: TaskPlanner
+      Jwt__Audience: TaskPlannerApp
+      Jwt__ExpiryDays: '30'
+    expose:
+      - '8080'
+    networks:
+      - taskplanner
+
+  frontend_app:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: taskplanner_web
+    restart: unless-stopped
+    depends_on:
+      - backend_api
+    ports:
+      - '${APP_PORT:-8080}:80'
+    networks:
+      - taskplanner
+
+volumes:
+  postgres_data:
+
+networks:
+  taskplanner:
+    driver: bridge

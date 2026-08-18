@@ -1,0 +1,24 @@
+# env
+.env
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# node
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+
+# logs
+*.log
+npm-debug.log*

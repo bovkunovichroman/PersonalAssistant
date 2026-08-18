@@ -1,0 +1,139 @@
+{
+  "app": {
+    "title": "Планировщик",
+    "loading": "Загрузка…"
+  },
+  "auth": {
+    "setupTitle": "Создайте мастер-PIN",
+    "setupSubtitle": "От 4 до 6 цифр. Он потребуется при каждом входе.",
+    "confirmTitle": "Повторите PIN-код",
+    "confirmSubtitle": "Введите тот же код ещё раз",
+    "loginTitle": "Введите PIN-код",
+    "loginSubtitle": "Доступ к вашим задачам",
+    "lockedTitle": "Сессия заблокирована",
+    "lockedSubtitle": "Введите PIN-код, чтобы продолжить",
+    "invalidPin": "Неверный PIN-код",
+    "mismatch": "PIN-коды не совпадают",
+    "tooShort": "Минимум 4 цифры",
+    "tooManyAttempts": "Слишком много попыток. Повторите через {{seconds}} с",
+    "submit": "Готово",
+    "signOut": "Выйти",
+    "changePin": "Сменить PIN-код",
+    "currentPin": "Текущий PIN",
+    "newPin": "Новый PIN",
+    "pinChanged": "PIN-код обновлён"
+  },
+  "nav": {
+    "list": "Список",
+    "kanban": "Доска",
+    "settings": "Настройки",
+    "newTask": "Новая задача",
+    "search": "Поиск"
+  },
+  "filters": {
+    "all": "Все",
+    "today": "Сегодня",
+    "upcoming": "Предстоящие",
+    "pinned": "Закреплённые",
+    "completed": "Завершённые",
+    "searchPlaceholder": "Поиск по задачам, тегам…",
+    "byTag": "По тегу",
+    "allTags": "Все теги",
+    "clear": "Сбросить"
+  },
+  "status": {
+    "Todo": "К исполнению",
+    "InProgress": "В работе",
+    "Done": "Завершено"
+  },
+  "priority": {
+    "label": "Приоритет",
+    "Low": "Низкий",
+    "Medium": "Средний",
+    "High": "Высокий",
+    "Urgent": "Срочно"
+  },
+  "task": {
+    "createTitle": "Новая задача",
+    "editTitle": "Редактирование",
+    "title": "Название",
+    "titlePlaceholder": "Что нужно сделать?",
+    "description": "Описание",
+    "descriptionPlaceholder": "Поддерживается Markdown…",
+    "preview": "Просмотр",
+    "edit": "Правка",
+    "status": "Статус",
+    "dueDate": "Срок",
+    "tags": "Теги",
+    "noTags": "Тегов пока нет",
+    "pinned": "Закреплено",
+    "save": "Сохранить",
+    "create": "Создать",
+    "cancel": "Отмена",
+    "titleRequired": "Введите название задачи"
+  },
+  "dates": {
+    "today": "Сегодня",
+    "tomorrow": "Завтра",
+    "nextWeek": "След. неделя",
+    "noDate": "Без срока",
+    "overdue": "Просрочено",
+    "at": "в",
+    "due": "Срок"
+  },
+  "actions": {
+    "edit": "Изменить",
+    "delete": "Удалить",
+    "duplicate": "Дублировать",
+    "pin": "Закрепить",
+    "unpin": "Открепить",
+    "markDone": "Завершить",
+    "markUndone": "Вернуть в работу",
+    "moveTo": "Переместить",
+    "more": "Ещё",
+    "close": "Закрыть",
+    "confirm": "Подтвердить",
+    "cancel": "Отмена",
+    "retry": "Повторить",
+    "add": "Добавить"
+  },
+  "confirm": {
+    "deleteTaskTitle": "Удалить задачу?",
+    "deleteTaskBody": "Задача «{{title}}» будет удалена без возможности восстановления.",
+    "deleteTagTitle": "Удалить тег?",
+    "deleteTagBody": "Тег «{{name}}» будет снят со всех задач."
+  },
+  "empty": {
+    "all": "Задач пока нет",
+    "allHint": "Нажмите «+», чтобы добавить первую задачу",
+    "today": "На сегодня задач нет",
+    "upcoming": "Нет предстоящих задач",
+    "pinned": "Нет закреплённых задач",
+    "completed": "Нет завершённых задач",
+    "search": "Ничего не найдено",
+    "column": "Пусто"
+  },
+  "settings": {
+    "title": "Настройки",
+    "language": "Язык",
+    "theme": "Тема",
+    "themeDark": "Тёмная",
+    "themeLight": "Светлая",
+    "autoLock": "Автоблокировка",
+    "autoLockOff": "Выключена",
+    "autoLockMinutes": "{{count}} мин",
+    "tags": "Управление тегами",
+    "tagName": "Название тега",
+    "tagColor": "Цвет",
+    "security": "Безопасность",
+    "about": "О приложении",
+    "version": "Версия {{version}}"
+  },
+  "errors": {
+    "generic": "Что-то пошло не так",
+    "network": "Нет связи с сервером",
+    "loadTasks": "Не удалось загрузить задачи",
+    "saveTask": "Не удалось сохранить задачу",
+    "tagExists": "Такой тег уже существует"
+  }
+}
