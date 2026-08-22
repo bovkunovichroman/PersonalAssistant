@@ -22,3 +22,6 @@ dist-ssr/
 # logs
 *.log
 npm-debug.log*
+
+# Claude Code local run configuration
+.claude/

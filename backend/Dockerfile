@@ -12,9 +12,11 @@ RUN dotnet publish TaskPlanner.Api/TaskPlanner.Api.csproj -c Release -o /app/pub
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
 WORKDIR /app
 
+# Globalization stays enabled: the bot writes month names in the user's language
+# and resolves IANA zone ids such as Europe/Moscow. The Debian-based aspnet image
+# already ships ICU and tzdata, so nothing extra has to be installed.
 ENV ASPNETCORE_URLS=http://+:8080 \
-    ASPNETCORE_ENVIRONMENT=Production \
-    DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+    ASPNETCORE_ENVIRONMENT=Production
 
 COPY --from=build /app/publish .
 

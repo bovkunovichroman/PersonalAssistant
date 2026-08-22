@@ -22,7 +22,24 @@ public sealed class TelegramFormatter
     {
         _texts = texts;
         _zone = zone;
-        _culture = CultureInfo.GetCultureInfo(texts.Culture);
+        _culture = ResolveCulture(texts.Culture);
+    }
+
+    /// <summary>
+    /// Falls back to the invariant culture instead of throwing. A host built in
+    /// globalization-invariant mode knows no named culture, and English month names
+    /// beat a reminder loop that dies on every tick.
+    /// </summary>
+    private static CultureInfo ResolveCulture(string name)
+    {
+        try
+        {
+            return CultureInfo.GetCultureInfo(name);
+        }
+        catch (CultureNotFoundException)
+        {
+            return CultureInfo.InvariantCulture;
+        }
     }
 
     /// <summary>Resolves an IANA id such as "Europe/Moscow", falling back to UTC.</summary>

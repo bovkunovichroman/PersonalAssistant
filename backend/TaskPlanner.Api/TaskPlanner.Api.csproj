@@ -4,7 +4,9 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- The Telegram bot renders Russian month names and resolves IANA time zone
+         ids, neither of which exists in globalization-invariant mode. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
     <RootNamespace>TaskPlanner.Api</RootNamespace>
   </PropertyGroup>
 
