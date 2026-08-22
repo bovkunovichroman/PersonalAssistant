@@ -58,10 +58,13 @@ public class PlannerDbContext : DbContext
             entity.Property(s => s.PinHash).IsRequired().HasMaxLength(200);
             entity.Property(s => s.Language).IsRequired().HasMaxLength(5);
             entity.Property(s => s.Theme).IsRequired().HasMaxLength(10);
+            entity.Property(s => s.TimeZoneId).IsRequired().HasMaxLength(64).HasDefaultValue("UTC");
             entity.Property(s => s.TelegramBotToken).HasMaxLength(200);
             entity.Property(s => s.TelegramBotUsername).HasMaxLength(100);
             entity.Property(s => s.TelegramChatId).HasMaxLength(50);
             entity.Property(s => s.TelegramLinkCode).HasMaxLength(10);
+            entity.Property(s => s.TelegramPendingAction).HasMaxLength(40);
+            entity.Property(s => s.TelegramLastSearch).HasMaxLength(100);
             entity.Property(s => s.TelegramReminderOffsetsMinutes)
                   .IsRequired()
                   .HasDefaultValueSql("ARRAY[15,30,5,0]::integer[]");

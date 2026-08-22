@@ -170,6 +170,10 @@ partial class PlannerDbContextModelSnapshot : ModelSnapshot
                 .HasMaxLength(50)
                 .HasColumnType("character varying(50)");
 
+            b.Property<string>("TelegramLastSearch")
+                .HasMaxLength(100)
+                .HasColumnType("character varying(100)");
+
             b.Property<int>("TelegramLastUpdateId")
                 .HasColumnType("integer");
 
@@ -183,6 +187,13 @@ partial class PlannerDbContextModelSnapshot : ModelSnapshot
             b.Property<bool>("TelegramNotificationsEnabled")
                 .HasColumnType("boolean");
 
+            b.Property<string>("TelegramPendingAction")
+                .HasMaxLength(40)
+                .HasColumnType("character varying(40)");
+
+            b.Property<Guid?>("TelegramPendingTaskId")
+                .HasColumnType("uuid");
+
             b.Property<int[]>("TelegramReminderOffsetsMinutes")
                 .IsRequired()
                 .HasColumnType("integer[]")
@@ -192,6 +203,12 @@ partial class PlannerDbContextModelSnapshot : ModelSnapshot
                 .IsRequired()
                 .HasMaxLength(10)
                 .HasColumnType("character varying(10)");
+
+            b.Property<string>("TimeZoneId")
+                .IsRequired()
+                .HasMaxLength(64)
+                .HasColumnType("character varying(64)")
+                .HasDefaultValue("UTC");
 
             b.Property<DateTime>("UpdatedAt")
                 .HasColumnType("timestamp with time zone");

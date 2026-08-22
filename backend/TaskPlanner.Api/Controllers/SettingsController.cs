@@ -52,6 +52,16 @@ public class SettingsController : ControllerBase
             settings.AutoLockMinutes = request.AutoLockMinutes.Value;
         }
 
+        if (!string.IsNullOrWhiteSpace(request.TimeZoneId))
+        {
+            if (!TryResolveTimeZone(request.TimeZoneId, out var zoneId))
+            {
+                return BadRequest(new ProblemDetails { Title = "Unknown time zone." });
+            }
+
+            settings.TimeZoneId = zoneId;
+        }
+
         if (request.TelegramNotificationsEnabled is not null)
         {
             settings.TelegramNotificationsEnabled = request.TelegramNotificationsEnabled.Value;
@@ -74,5 +84,23 @@ public class SettingsController : ControllerBase
         await _db.SaveChangesAsync(ct);
 
         return Ok(settings.ToSettingsDto());
+    }
+
+    /// <summary>
+    /// Only zones this host actually knows are stored, so the bot never has to
+    /// second-guess the value when it formats a due date.
+    /// </summary>
+    private static bool TryResolveTimeZone(string candidate, out string zoneId)
+    {
+        try
+        {
+            zoneId = TimeZoneInfo.FindSystemTimeZoneById(candidate.Trim()).Id;
+            return true;
+        }
+        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
+        {
+            zoneId = string.Empty;
+            return false;
+        }
     }
 }

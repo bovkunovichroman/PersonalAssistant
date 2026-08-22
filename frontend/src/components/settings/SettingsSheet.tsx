@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { Check, LogOut, Pencil, Trash2, Unlink } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -303,9 +303,15 @@ export function SettingsSheet() {
                     <div className="flex flex-col items-center gap-2 py-1 text-center">
                       <p className="text-sm text-muted">{t('settings.telegram.enterCode')}</p>
                       <p className="text-2xl font-bold tracking-[0.3em] text-ink">{startLink.data?.code}</p>
+                      {/* The start payload makes Telegram send "/start <code>" on tap,
+                          so the code above is only needed if the deep link is blocked. */}
                       <a
                         className="text-sm text-accent"
-                        href={`https://t.me/${settings.telegramBotUsername}`}
+                        href={
+                          startLink.data?.code
+                            ? `https://t.me/${settings.telegramBotUsername}?start=${startLink.data.code}`
+                            : `https://t.me/${settings.telegramBotUsername}`
+                        }
                         target="_blank"
                         rel="noreferrer"
                       >
@@ -334,6 +340,22 @@ export function SettingsSheet() {
                       <Unlink size={15} />
                     </button>
                   </div>
+
+                  <p className="text-sm text-muted">
+                    <Trans
+                      i18nKey="settings.telegram.botMenuHint"
+                      components={{
+                        botLink: (
+                          <a
+                            className="text-accent"
+                            href={`https://t.me/${settings.telegramBotUsername}`}
+                            target="_blank"
+                            rel="noreferrer"
+                          />
+                        ),
+                      }}
+                    />
+                  </p>
 
                   <div className="flex gap-2">
                     <Choice

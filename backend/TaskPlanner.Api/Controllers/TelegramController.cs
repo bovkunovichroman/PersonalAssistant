@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaskPlanner.Api.Data;
 using TaskPlanner.Api.Dtos;
-using TaskPlanner.Api.Services;
+using TaskPlanner.Api.Services.Telegram;
 
 namespace TaskPlanner.Api.Controllers;
 
@@ -51,9 +51,16 @@ public class TelegramController : ControllerBase
         settings.TelegramLinkCode = null;
         settings.TelegramLinkCodeExpiresAt = null;
         settings.TelegramLastUpdateId = 0;
+        settings.TelegramPendingAction = null;
+        settings.TelegramPendingTaskId = null;
         settings.UpdatedAt = DateTime.UtcNow;
 
         await _db.SaveChangesAsync(ct);
+
+        // Fills the "/" list in the compose box before the user ever opens the chat.
+        await _telegram.SetMyCommandsAsync(
+            token, TelegramUpdateHandler.BotCommands(TelegramTexts.For(settings.Language)), ct);
+
         return Ok(new TelegramBotTokenResponse(info.Username));
     }
 
@@ -106,6 +113,8 @@ public class TelegramController : ControllerBase
         settings.TelegramChatId = null;
         settings.TelegramLinkCode = null;
         settings.TelegramLinkCodeExpiresAt = null;
+        settings.TelegramPendingAction = null;
+        settings.TelegramPendingTaskId = null;
         settings.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync(ct);
 
@@ -127,11 +136,11 @@ public class TelegramController : ControllerBase
         }
 
         var text = settings.Language == "en"
-            ? "✅ Test message from Task Planner. Notifications are working."
-            : "✅ Тестовое сообщение от Task Planner. Уведомления работают.";
+            ? "✅ Test message from Task Planner. Notifications are working.\n\nTap /menu to open the bot menu."
+            : "✅ Тестовое сообщение от Task Planner. Уведомления работают.\n\nНажмите /menu, чтобы открыть меню бота.";
 
-        var sent = await _telegram.SendMessageAsync(settings.TelegramBotToken, settings.TelegramChatId, text, ct);
-        return sent
+        var sent = await _telegram.SendMessageAsync(settings.TelegramBotToken, settings.TelegramChatId, text, null, ct);
+        return sent is not null
             ? NoContent()
             : StatusCode(StatusCodes.Status502BadGateway, new ProblemDetails { Title = "Telegram did not accept the message." });
     }

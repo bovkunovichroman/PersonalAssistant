@@ -142,7 +142,8 @@
       "offsetDue": "At due time",
       "sendTest": "Send test message",
       "testSent": "Message sent",
-      "testFailed": "Could not send the message"
+      "testFailed": "Could not send the message",
+      "botMenuHint": "Open the <botLink>bot chat</botLink> and send /menu — from there you can browse tasks and change due dates, priority and status."
     },
     "security": "Security",
     "about": "About",

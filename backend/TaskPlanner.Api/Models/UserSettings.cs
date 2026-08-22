@@ -11,6 +11,12 @@ public class UserSettings
     public string Theme { get; set; } = "dark";    // "dark" | "light"
     public int AutoLockMinutes { get; set; } = 15; // 0 = disabled
 
+    /// <summary>
+    /// IANA zone the bot formats due dates in, e.g. "Europe/Moscow". The web client
+    /// sends its own offset per request, but the bot has no browser to ask.
+    /// </summary>
+    public string TimeZoneId { get; set; } = "UTC";
+
     /// <summary>Bot token from @BotFather. Null until the user configures one.</summary>
     public string? TelegramBotToken { get; set; }
     public string? TelegramBotUsername { get; set; }
@@ -27,6 +33,18 @@ public class UserSettings
 
     /// <summary>Highest Telegram update_id processed so far, so getUpdates never replays history.</summary>
     public int TelegramLastUpdateId { get; set; }
+
+    /// <summary>
+    /// What the bot is waiting for the next plain-text message to be, e.g. "new-title"
+    /// or "edit-due". Null when the next message should be treated as a command.
+    /// </summary>
+    public string? TelegramPendingAction { get; set; }
+
+    /// <summary>Task the pending action applies to, for the edit prompts.</summary>
+    public Guid? TelegramPendingTaskId { get; set; }
+
+    /// <summary>Last query typed into the bot, so paging through search results keeps working.</summary>
+    public string? TelegramLastSearch { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;

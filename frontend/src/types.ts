@@ -56,6 +56,8 @@ export interface Settings {
   language: Language;
   theme: Theme;
   autoLockMinutes: number;
+  /** IANA zone id, e.g. "Europe/Moscow" - what the Telegram bot formats due dates in. */
+  timeZoneId: string;
   telegramNotificationsEnabled: boolean;
   telegramReminderOffsetsMinutes: number[];
   telegramBotConfigured: boolean;

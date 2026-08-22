@@ -9,6 +9,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { useAutoLock } from '@/hooks/useAutoLock';
 import { useSettingsQuery } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { useTimeZoneSync } from '@/hooks/useTimeZoneSync';
 import { persistLanguage } from '@/i18n';
 import { useAuthStore } from '@/store/authStore';
 import { useUiStore } from '@/store/uiStore';
@@ -56,6 +57,7 @@ export default function App() {
   }, [settings, setTheme, i18n]);
 
   useAutoLock(settings?.autoLockMinutes ?? 15, lock, authenticated);
+  useTimeZoneSync(settings);
 
   const onAuthenticated = (response: AuthResponse) => {
     signIn(response.token, response.expiresAt);

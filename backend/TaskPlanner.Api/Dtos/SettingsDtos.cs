@@ -7,6 +7,7 @@ public record SettingsDto(
     string Language,
     string Theme,
     int AutoLockMinutes,
+    string TimeZoneId,
     bool TelegramNotificationsEnabled,
     int[] TelegramReminderOffsetsMinutes,
     bool TelegramBotConfigured,
@@ -19,6 +20,7 @@ public static class SettingsDtoExtensions
         settings.Language,
         settings.Theme,
         settings.AutoLockMinutes,
+        settings.TimeZoneId,
         settings.TelegramNotificationsEnabled,
         settings.TelegramReminderOffsetsMinutes,
         !string.IsNullOrEmpty(settings.TelegramBotToken),
@@ -36,6 +38,10 @@ public class UpdateSettingsRequest
 
     [Range(0, 240)]
     public int? AutoLockMinutes { get; set; }
+
+    /// <summary>IANA zone id the bot formats due dates in, e.g. "Europe/Moscow".</summary>
+    [StringLength(64)]
+    public string? TimeZoneId { get; set; }
 
     public bool? TelegramNotificationsEnabled { get; set; }
 

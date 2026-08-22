@@ -6,6 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using TaskPlanner.Api.Data;
 using TaskPlanner.Api.Services;
+using TaskPlanner.Api.Services.Telegram;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -42,8 +43,14 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddHttpClient<ITelegramClient, TelegramClient>(client =>
 {
     client.BaseAddress = new Uri("https://api.telegram.org/");
-    client.Timeout = TimeSpan.FromSeconds(10);
+
+    // Comfortably above the 25s getUpdates long poll, so only a genuinely stuck
+    // request trips the timeout.
+    client.Timeout = TimeSpan.FromSeconds(45);
 });
+
+builder.Services.AddScoped<TelegramUpdateHandler>();
+builder.Services.AddHostedService<TelegramBotService>();
 builder.Services.AddHostedService<TelegramReminderService>();
 
 builder.Services
