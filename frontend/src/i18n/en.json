@@ -111,7 +111,8 @@
     "pinned": "No pinned tasks",
     "completed": "No completed tasks",
     "search": "Nothing found",
-    "column": "Empty"
+    "column": "Empty",
+    "dropHere": "Drop here"
   },
   "settings": {
     "title": "Settings",

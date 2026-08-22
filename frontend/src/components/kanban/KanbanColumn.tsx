@@ -9,20 +9,22 @@ import type { Task, TaskStatus } from '@/types';
 interface KanbanColumnProps {
   status: TaskStatus;
   tasks: Task[];
+  /** True while any card on the board is being dragged. */
+  dragging: boolean;
   onOpen: (task: Task) => void;
   onActions: (task: Task) => void;
   onAdd: (status: TaskStatus) => void;
 }
 
-export function KanbanColumn({ status, tasks, onOpen, onActions, onAdd }: KanbanColumnProps) {
+export function KanbanColumn({ status, tasks, dragging, onOpen, onActions, onAdd }: KanbanColumnProps) {
   const { t } = useTranslation();
   const { setNodeRef, isOver } = useDroppable({ id: status, data: { type: 'column', status } });
 
   return (
     <section
       className={cn(
-        'flex h-full w-[85vw] shrink-0 snap-center flex-col rounded-tg bg-panel/60 sm:w-auto sm:flex-1 sm:snap-align-none',
-        isOver && 'ring-2 ring-accent/60',
+        'flex h-full w-[85vw] shrink-0 snap-center flex-col rounded-tg bg-panel/60 transition-colors sm:w-auto sm:flex-1 sm:snap-align-none',
+        isOver && 'bg-hover/40 ring-2 ring-accent/60',
       )}
     >
       <header className="flex items-center justify-between gap-2 px-3 py-2.5">
@@ -43,8 +45,14 @@ export function KanbanColumn({ status, tasks, onOpen, onActions, onAdd }: Kanban
         </SortableContext>
 
         {tasks.length === 0 && (
-          <div className="flex flex-1 items-center justify-center rounded-tg border border-dashed border-line py-8 text-xs text-muted">
-            {t('empty.column')}
+          <div
+            className={cn(
+              'flex flex-1 items-center justify-center rounded-tg border border-dashed py-8 text-xs transition-colors',
+              // While dragging, an empty column reads as a target rather than as a message.
+              dragging ? 'border-accent/60 text-accent' : 'border-line text-muted',
+            )}
+          >
+            {dragging ? t('empty.dropHere') : t('empty.column')}
           </div>
         )}
       </div>

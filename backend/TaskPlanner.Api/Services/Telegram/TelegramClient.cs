@@ -70,7 +70,7 @@ public class TelegramClient : ITelegramClient
 
         try
         {
-            var response = await _http.PostAsJsonAsync($"/bot{botToken}/editMessageText", payload, ct);
+            var response = await _http.PostAsJsonAsync($"/bot{botToken}/editMessageText", Compact(payload), ct);
             if (response.IsSuccessStatusCode)
             {
                 return true;
@@ -182,7 +182,7 @@ public class TelegramClient : ITelegramClient
     {
         try
         {
-            var response = await _http.PostAsJsonAsync($"/bot{botToken}/{method}", payload, ct);
+            var response = await _http.PostAsJsonAsync($"/bot{botToken}/{method}", Compact(payload), ct);
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogWarning("Telegram {Method} failed with {Status}: {Body}",
@@ -203,6 +203,15 @@ public class TelegramClient : ITelegramClient
             return default;
         }
     }
+
+    /// <summary>
+    /// Drops the unset parameters. Telegram does not treat a JSON null as "absent":
+    /// answerCallbackQuery with "text": null pops up a toast reading "null", so an
+    /// optional value has to be left out of the payload entirely.
+    /// </summary>
+    private static Dictionary<string, object> Compact(Dictionary<string, object?> payload) =>
+        payload.Where(pair => pair.Value is not null)
+               .ToDictionary(pair => pair.Key, pair => pair.Value!);
 
     private static object? ToReplyMarkup(InlineKeyboard? keyboard)
     {
