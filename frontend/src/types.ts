@@ -50,10 +50,23 @@ export interface TaskQuery {
   tagId?: string;
 }
 
+export const REMINDER_OFFSET_OPTIONS = [30, 15, 5, 0] as const;
+
 export interface Settings {
   language: Language;
   theme: Theme;
   autoLockMinutes: number;
+  telegramNotificationsEnabled: boolean;
+  telegramReminderOffsetsMinutes: number[];
+  telegramBotConfigured: boolean;
+  telegramBotUsername: string | null;
+  telegramChatLinked: boolean;
+}
+
+export interface TelegramLinkStart {
+  code: string;
+  botUsername: string;
+  expiresAt: string;
 }
 
 export interface AuthResponse {

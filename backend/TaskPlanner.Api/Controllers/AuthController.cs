@@ -112,7 +112,6 @@ public class AuthController : ControllerBase
     private AuthResponse BuildAuthResponse(UserSettings settings)
     {
         var (token, expiresAt) = _tokens.CreateToken(settings.Id);
-        return new AuthResponse(token, expiresAt,
-            new SettingsDto(settings.Language, settings.Theme, settings.AutoLockMinutes));
+        return new AuthResponse(token, expiresAt, settings.ToSettingsDto());
     }
 }

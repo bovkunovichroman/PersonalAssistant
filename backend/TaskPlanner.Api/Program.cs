@@ -39,6 +39,13 @@ builder.Services.AddDbContext<PlannerDbContext>(options =>
 builder.Services.AddSingleton<ILoginThrottle, LoginThrottle>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 
+builder.Services.AddHttpClient<ITelegramClient, TelegramClient>(client =>
+{
+    client.BaseAddress = new Uri("https://api.telegram.org/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
+builder.Services.AddHostedService<TelegramReminderService>();
+
 builder.Services
     .AddControllers()
     .AddJsonOptions(options =>

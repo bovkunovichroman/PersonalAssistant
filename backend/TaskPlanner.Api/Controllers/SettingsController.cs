@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaskPlanner.Api.Data;
 using TaskPlanner.Api.Dtos;
+using TaskPlanner.Api.Models;
 
 namespace TaskPlanner.Api.Controllers;
 
@@ -11,6 +12,8 @@ namespace TaskPlanner.Api.Controllers;
 [Route("api/settings")]
 public class SettingsController : ControllerBase
 {
+    private static readonly HashSet<int> AllowedReminderOffsets = new() { 0, 5, 15, 30 };
+
     private readonly PlannerDbContext _db;
 
     public SettingsController(PlannerDbContext db)
@@ -22,9 +25,7 @@ public class SettingsController : ControllerBase
     public async Task<ActionResult<SettingsDto>> GetSettings(CancellationToken ct)
     {
         var settings = await _db.UserSettings.AsNoTracking().FirstOrDefaultAsync(ct);
-        return settings is null
-            ? NotFound()
-            : Ok(new SettingsDto(settings.Language, settings.Theme, settings.AutoLockMinutes));
+        return settings is null ? NotFound() : Ok(settings.ToSettingsDto());
     }
 
     [HttpPut]
@@ -51,9 +52,27 @@ public class SettingsController : ControllerBase
             settings.AutoLockMinutes = request.AutoLockMinutes.Value;
         }
 
+        if (request.TelegramNotificationsEnabled is not null)
+        {
+            settings.TelegramNotificationsEnabled = request.TelegramNotificationsEnabled.Value;
+        }
+
+        if (request.TelegramReminderOffsetsMinutes is not null)
+        {
+            if (request.TelegramReminderOffsetsMinutes.Any(o => !AllowedReminderOffsets.Contains(o)))
+            {
+                return BadRequest(new ProblemDetails { Title = "Unsupported reminder offset." });
+            }
+
+            settings.TelegramReminderOffsetsMinutes = request.TelegramReminderOffsetsMinutes
+                .Distinct()
+                .OrderByDescending(o => o)
+                .ToArray();
+        }
+
         settings.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync(ct);
 
-        return Ok(new SettingsDto(settings.Language, settings.Theme, settings.AutoLockMinutes));
+        return Ok(settings.ToSettingsDto());
     }
 }

@@ -113,6 +113,29 @@ partial class PlannerDbContextModelSnapshot : ModelSnapshot
             b.ToTable("TaskTags");
         });
 
+        modelBuilder.Entity("TaskPlanner.Api.Models.TaskReminder", b =>
+        {
+            b.Property<Guid>("Id")
+                .ValueGeneratedOnAdd()
+                .HasColumnType("uuid");
+
+            b.Property<int>("OffsetMinutes")
+                .HasColumnType("integer");
+
+            b.Property<DateTime>("SentAt")
+                .HasColumnType("timestamp with time zone");
+
+            b.Property<Guid>("TaskId")
+                .HasColumnType("uuid");
+
+            b.HasKey("Id");
+
+            b.HasIndex("TaskId", "OffsetMinutes")
+                .IsUnique();
+
+            b.ToTable("TaskReminders");
+        });
+
         modelBuilder.Entity("TaskPlanner.Api.Models.UserSettings", b =>
         {
             b.Property<Guid>("Id")
@@ -134,6 +157,36 @@ partial class PlannerDbContextModelSnapshot : ModelSnapshot
                 .IsRequired()
                 .HasMaxLength(200)
                 .HasColumnType("character varying(200)");
+
+            b.Property<string>("TelegramBotToken")
+                .HasMaxLength(200)
+                .HasColumnType("character varying(200)");
+
+            b.Property<string>("TelegramBotUsername")
+                .HasMaxLength(100)
+                .HasColumnType("character varying(100)");
+
+            b.Property<string>("TelegramChatId")
+                .HasMaxLength(50)
+                .HasColumnType("character varying(50)");
+
+            b.Property<int>("TelegramLastUpdateId")
+                .HasColumnType("integer");
+
+            b.Property<string>("TelegramLinkCode")
+                .HasMaxLength(10)
+                .HasColumnType("character varying(10)");
+
+            b.Property<DateTime?>("TelegramLinkCodeExpiresAt")
+                .HasColumnType("timestamp with time zone");
+
+            b.Property<bool>("TelegramNotificationsEnabled")
+                .HasColumnType("boolean");
+
+            b.Property<int[]>("TelegramReminderOffsetsMinutes")
+                .IsRequired()
+                .HasColumnType("integer[]")
+                .HasDefaultValueSql("ARRAY[15,30,5,0]::integer[]");
 
             b.Property<string>("Theme")
                 .IsRequired()
@@ -163,6 +216,17 @@ partial class PlannerDbContextModelSnapshot : ModelSnapshot
                 .IsRequired();
 
             b.Navigation("Tag");
+
+            b.Navigation("Task");
+        });
+
+        modelBuilder.Entity("TaskPlanner.Api.Models.TaskReminder", b =>
+        {
+            b.HasOne("TaskPlanner.Api.Models.TaskItem", "Task")
+                .WithMany()
+                .HasForeignKey("TaskId")
+                .OnDelete(DeleteBehavior.Cascade)
+                .IsRequired();
 
             b.Navigation("Task");
         });

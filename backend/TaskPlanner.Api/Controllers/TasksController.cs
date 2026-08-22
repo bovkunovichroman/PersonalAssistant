@@ -170,6 +170,7 @@ public class TasksController : ControllerBase
         }
 
         var wasDone = task.Status == TaskStatus.Done;
+        var previousDueDate = task.DueDate;
 
         task.Title = request.Title.Trim();
         task.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description;
@@ -179,6 +180,13 @@ public class TasksController : ControllerBase
         task.DueDate = Normalize(request.DueDate);
         task.UpdatedAt = DateTime.UtcNow;
         task.CompletedAt = ResolveCompletedAt(task.CompletedAt, wasDone, request.Status);
+
+        if (previousDueDate != task.DueDate)
+        {
+            // The due date moved, so any reminders already sent for the old date no longer apply.
+            var staleReminders = await _db.TaskReminders.Where(r => r.TaskId == id).ToListAsync(ct);
+            _db.TaskReminders.RemoveRange(staleReminders);
+        }
 
         var wanted = request.TagIds.Distinct().ToHashSet();
         var current = task.TaskTags.Select(tt => tt.TagId).ToHashSet();

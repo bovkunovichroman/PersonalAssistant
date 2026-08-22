@@ -7,6 +7,7 @@ import type {
   Task,
   TaskQuery,
   TaskStatus,
+  TelegramLinkStart,
 } from '@/types';
 
 // ---------------------------------------------------------------- auth
@@ -75,4 +76,18 @@ export const settingsApi = {
   get: () => apiRequest<Settings>('/settings'),
 
   update: (payload: Partial<Settings>) => apiRequest<Settings>('/settings', { method: 'PUT', body: payload }),
+};
+
+// ---------------------------------------------------------------- telegram
+export const telegramApi = {
+  setBotToken: (botToken: string) =>
+    apiRequest<{ botUsername: string }>('/settings/telegram/bot-token', { method: 'POST', body: { botToken } }),
+
+  startLink: () => apiRequest<TelegramLinkStart>('/settings/telegram/link/start', { method: 'POST' }),
+
+  linkStatus: () => apiRequest<{ linked: boolean }>('/settings/telegram/link/status'),
+
+  unlink: () => apiRequest<void>('/settings/telegram/unlink', { method: 'POST' }),
+
+  sendTest: () => apiRequest<void>('/settings/telegram/test', { method: 'POST' }),
 };

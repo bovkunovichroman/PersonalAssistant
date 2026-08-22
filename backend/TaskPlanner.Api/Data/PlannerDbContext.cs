@@ -13,6 +13,7 @@ public class PlannerDbContext : DbContext
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<TaskTag> TaskTags => Set<TaskTag>();
     public DbSet<UserSettings> UserSettings => Set<UserSettings>();
+    public DbSet<TaskReminder> TaskReminders => Set<TaskReminder>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -57,6 +58,25 @@ public class PlannerDbContext : DbContext
             entity.Property(s => s.PinHash).IsRequired().HasMaxLength(200);
             entity.Property(s => s.Language).IsRequired().HasMaxLength(5);
             entity.Property(s => s.Theme).IsRequired().HasMaxLength(10);
+            entity.Property(s => s.TelegramBotToken).HasMaxLength(200);
+            entity.Property(s => s.TelegramBotUsername).HasMaxLength(100);
+            entity.Property(s => s.TelegramChatId).HasMaxLength(50);
+            entity.Property(s => s.TelegramLinkCode).HasMaxLength(10);
+            entity.Property(s => s.TelegramReminderOffsetsMinutes)
+                  .IsRequired()
+                  .HasDefaultValueSql("ARRAY[15,30,5,0]::integer[]");
+        });
+
+        modelBuilder.Entity<TaskReminder>(entity =>
+        {
+            entity.HasKey(r => r.Id);
+
+            entity.HasOne(r => r.Task)
+                  .WithMany()
+                  .HasForeignKey(r => r.TaskId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(r => new { r.TaskId, r.OffsetMinutes }).IsUnique();
         });
     }
 }

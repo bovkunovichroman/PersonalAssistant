@@ -1,8 +1,30 @@
 using System.ComponentModel.DataAnnotations;
+using TaskPlanner.Api.Models;
 
 namespace TaskPlanner.Api.Dtos;
 
-public record SettingsDto(string Language, string Theme, int AutoLockMinutes);
+public record SettingsDto(
+    string Language,
+    string Theme,
+    int AutoLockMinutes,
+    bool TelegramNotificationsEnabled,
+    int[] TelegramReminderOffsetsMinutes,
+    bool TelegramBotConfigured,
+    string? TelegramBotUsername,
+    bool TelegramChatLinked);
+
+public static class SettingsDtoExtensions
+{
+    public static SettingsDto ToSettingsDto(this UserSettings settings) => new(
+        settings.Language,
+        settings.Theme,
+        settings.AutoLockMinutes,
+        settings.TelegramNotificationsEnabled,
+        settings.TelegramReminderOffsetsMinutes,
+        !string.IsNullOrEmpty(settings.TelegramBotToken),
+        settings.TelegramBotUsername,
+        !string.IsNullOrEmpty(settings.TelegramChatId));
+}
 
 public class UpdateSettingsRequest
 {
@@ -14,4 +36,8 @@ public class UpdateSettingsRequest
 
     [Range(0, 240)]
     public int? AutoLockMinutes { get; set; }
+
+    public bool? TelegramNotificationsEnabled { get; set; }
+
+    public int[]? TelegramReminderOffsetsMinutes { get; set; }
 }

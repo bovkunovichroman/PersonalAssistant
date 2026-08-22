@@ -1,16 +1,25 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, LogOut, Pencil, Trash2 } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Check, LogOut, Pencil, Trash2, Unlink } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Drawer } from '@/components/ui/Drawer';
+import { Spinner } from '@/components/ui/Spinner';
 import { authApi } from '@/api/endpoints';
 import { useCreateTag, useDeleteTag, useTagsQuery, useUpdateTag } from '@/hooks/useTags';
-import { useSettingsQuery, useUpdateSettings } from '@/hooks/useSettings';
+import { SETTINGS_KEY, useSettingsQuery, useUpdateSettings } from '@/hooks/useSettings';
+import {
+  useSendTelegramTest,
+  useSetTelegramBotToken,
+  useStartTelegramLink,
+  useTelegramLinkStatus,
+  useUnlinkTelegram,
+} from '@/hooks/useTelegram';
 import { persistLanguage } from '@/i18n';
 import { cn, contrastText } from '@/lib/utils';
 import { useAuthStore } from '@/store/authStore';
 import { useUiStore } from '@/store/uiStore';
-import type { Language, Tag, Theme } from '@/types';
+import { REMINDER_OFFSET_OPTIONS, type Language, type Tag, type Theme } from '@/types';
 
 const AUTO_LOCK_OPTIONS = [0, 5, 15, 30, 60];
 const TAG_COLORS = ['#5288c1', '#43a047', '#fb8c00', '#e53935', '#8e24aa', '#00897b', '#f06292', '#607d8b'];
@@ -18,6 +27,7 @@ const APP_VERSION = '1.0.0';
 
 export function SettingsSheet() {
   const { t, i18n } = useTranslation();
+  const queryClient = useQueryClient();
   const open = useUiStore((state) => state.settingsOpen);
   const setOpen = useUiStore((state) => state.setSettingsOpen);
   const theme = useUiStore((state) => state.theme);
@@ -44,6 +54,64 @@ export function SettingsSheet() {
   const [pinMessage, setPinMessage] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
 
   const autoLock = settings?.autoLockMinutes ?? 15;
+
+  const [botToken, setBotToken] = useState('');
+  const [botTokenError, setBotTokenError] = useState<string | null>(null);
+  const [linking, setLinking] = useState(false);
+  const [testMessage, setTestMessage] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
+
+  const setBotTokenMutation = useSetTelegramBotToken();
+  const startLink = useStartTelegramLink();
+  const linkStatus = useTelegramLinkStatus(open && linking);
+  const unlinkTelegram = useUnlinkTelegram();
+  const sendTest = useSendTelegramTest();
+
+  const reminderOffsets = settings?.telegramReminderOffsetsMinutes ?? [];
+
+  useEffect(() => {
+    if (linkStatus.data?.linked) {
+      setLinking(false);
+      // The link status query is separate from the settings cache the "connected" UI
+      // reads from, so confirming the link must explicitly refresh settings too.
+      void queryClient.invalidateQueries({ queryKey: SETTINGS_KEY });
+    }
+  }, [linkStatus.data?.linked, queryClient]);
+
+  const submitBotToken = async () => {
+    setBotTokenError(null);
+    try {
+      await setBotTokenMutation.mutateAsync(botToken.trim());
+      setBotToken('');
+    } catch {
+      setBotTokenError(t('settings.telegram.tokenInvalid'));
+    }
+  };
+
+  const beginLink = async () => {
+    setLinking(true);
+    try {
+      await startLink.mutateAsync();
+    } catch {
+      setLinking(false);
+    }
+  };
+
+  const toggleOffset = (minutes: number) => {
+    const next = reminderOffsets.includes(minutes)
+      ? reminderOffsets.filter((m) => m !== minutes)
+      : [...reminderOffsets, minutes];
+    updateSettings.mutate({ telegramReminderOffsetsMinutes: next });
+  };
+
+  const runTest = async () => {
+    setTestMessage(null);
+    try {
+      await sendTest.mutateAsync();
+      setTestMessage({ type: 'ok', text: t('settings.telegram.testSent') });
+    } catch {
+      setTestMessage({ type: 'error', text: t('settings.telegram.testFailed') });
+    }
+  };
 
   const applyLanguage = (language: Language) => {
     void i18n.changeLanguage(language);
@@ -188,6 +256,130 @@ export function SettingsSheet() {
                 </div>
                 {tagError && <p className="mt-2 text-sm text-priority-urgent">{tagError}</p>}
               </div>
+            </div>
+          </Section>
+
+          <Section title={t('settings.telegram.title')}>
+            <div className="flex flex-col gap-3">
+              {!settings?.telegramBotConfigured && (
+                <div className="rounded-tg border border-line p-3">
+                  <p className="mb-2 text-sm text-muted">{t('settings.telegram.tokenHint')}</p>
+                  <input
+                    className="tg-input mb-2"
+                    value={botToken}
+                    onChange={(event) => setBotToken(event.target.value)}
+                    placeholder={t('settings.telegram.tokenPlaceholder')}
+                    autoComplete="off"
+                  />
+                  <button
+                    type="button"
+                    className="tg-button"
+                    disabled={!botToken.trim() || setBotTokenMutation.isPending}
+                    onClick={() => void submitBotToken()}
+                  >
+                    {t('settings.telegram.saveToken')}
+                  </button>
+                  {botTokenError && <p className="mt-2 text-sm text-priority-urgent">{botTokenError}</p>}
+                </div>
+              )}
+
+              {settings?.telegramBotConfigured && !settings.telegramChatLinked && (
+                <div className="rounded-tg border border-line p-3">
+                  {!linking ? (
+                    <>
+                      <p className="mb-2 text-sm text-muted">
+                        {t('settings.telegram.linkHint', { bot: settings.telegramBotUsername ?? '' })}
+                      </p>
+                      <button
+                        type="button"
+                        className="tg-button"
+                        disabled={startLink.isPending}
+                        onClick={() => void beginLink()}
+                      >
+                        {t('settings.telegram.connect')}
+                      </button>
+                    </>
+                  ) : (
+                    <div className="flex flex-col items-center gap-2 py-1 text-center">
+                      <p className="text-sm text-muted">{t('settings.telegram.enterCode')}</p>
+                      <p className="text-2xl font-bold tracking-[0.3em] text-ink">{startLink.data?.code}</p>
+                      <a
+                        className="text-sm text-accent"
+                        href={`https://t.me/${settings.telegramBotUsername}`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        @{settings.telegramBotUsername}
+                      </a>
+                      <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
+                        <Spinner className="h-3 w-3" /> {t('settings.telegram.waiting')}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {settings?.telegramChatLinked && (
+                <>
+                  <div className="flex items-center justify-between rounded-tg border border-line px-3 py-2">
+                    <span className="text-sm text-ink">
+                      {t('settings.telegram.connectedAs', { bot: settings.telegramBotUsername ?? '' })}
+                    </span>
+                    <button
+                      type="button"
+                      className="tg-icon-button h-8 w-8"
+                      onClick={() => unlinkTelegram.mutate()}
+                      aria-label={t('settings.telegram.disconnect')}
+                    >
+                      <Unlink size={15} />
+                    </button>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Choice
+                      active={settings.telegramNotificationsEnabled}
+                      label={t('settings.telegram.on')}
+                      onClick={() => updateSettings.mutate({ telegramNotificationsEnabled: true })}
+                    />
+                    <Choice
+                      active={!settings.telegramNotificationsEnabled}
+                      label={t('settings.telegram.off')}
+                      onClick={() => updateSettings.mutate({ telegramNotificationsEnabled: false })}
+                    />
+                  </div>
+
+                  {settings.telegramNotificationsEnabled && (
+                    <div className="flex flex-wrap gap-2">
+                      {REMINDER_OFFSET_OPTIONS.map((minutes) => (
+                        <Choice
+                          key={minutes}
+                          active={reminderOffsets.includes(minutes)}
+                          label={
+                            minutes === 0
+                              ? t('settings.telegram.offsetDue')
+                              : t('settings.autoLockMinutes', { count: minutes })
+                          }
+                          onClick={() => toggleOffset(minutes)}
+                        />
+                      ))}
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    className="tg-button-ghost justify-start px-0"
+                    onClick={() => void runTest()}
+                    disabled={sendTest.isPending}
+                  >
+                    {t('settings.telegram.sendTest')}
+                  </button>
+                  {testMessage && (
+                    <p className={cn('text-sm', testMessage.type === 'ok' ? 'text-priority-low' : 'text-priority-urgent')}>
+                      {testMessage.text}
+                    </p>
+                  )}
+                </>
+              )}
             </div>
           </Section>
 
